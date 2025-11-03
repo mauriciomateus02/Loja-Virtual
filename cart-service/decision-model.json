@@ -1,0 +1,9 @@
+{
+  "product_line": "EcomCamisas-2025.1",
+  "features": {
+    "cart": {
+      "requireAuth": true,
+      "maxItems": 5
+    }
+  }
+}

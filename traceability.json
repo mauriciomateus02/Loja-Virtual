@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "product_line": "EcomCamisas-2025.1",
+    "description": "Mapa de rastreabilidade entre as features, decisões e artefatos da LPS do e-commerce de camisas esportivas.",
+    "version": "2.0"
+  },
+
+  "features": {
+    "auth.requireEmailVerification": {
+      "description": "Define se o usuário precisa confirmar o e-mail antes de efetuar login.",
+      "files": [
+        "auth-service/src/controllers/authController.js"
+      ],
+      "technique": "Parameterization (decision model flag)",
+      "bindingTime": "Runtime"
+    },
+
+    "auth.allowRoles": {
+      "description": "Define papéis (user/admin) permitidos para autenticação e autorização.",
+      "files": [
+        "auth-service/src/controllers/authController.js",
+        "auth-service/src/middlewares/roleMiddleware.js"
+      ],
+      "technique": "Delegation + Parameterization",
+      "bindingTime": "Runtime"
+    },
+
+    "auth.seedUsers": {
+      "description": "Gera usuários padrão no banco PostgreSQL (Admin e Usuário comum).",
+      "files": [
+        "auth-service/src/seed.js",
+        "auth-service/src/server.js"
+      ],
+      "technique": "Initialization Script / Static Binding",
+      "bindingTime": "Startup"
+    },
+
+    "catalog.filterBySport": {
+      "description": "Permite filtragem de produtos por tipo de esporte.",
+      "files": [
+        "catalog-service/src/controllers/productController.js"
+      ],
+      "technique": "Parameterization (feature toggle)",
+      "bindingTime": "Runtime"
+    },
+
+    "catalog.seedProducts": {
+      "description": "Insere produtos padrão no banco PostgreSQL (camisas esportivas).",
+      "files": [
+        "catalog-service/src/seed.js",
+        "catalog-service/src/server.js"
+      ],
+      "technique": "Initialization Script / Static Binding",
+      "bindingTime": "Startup"
+    },
+
+    "cart.requireAuth": {
+      "description": "Define se o carrinho exige autenticação JWT.",
+      "files": [
+        "cart-service/src/middlewares/requireAuth.js"
+      ],
+      "technique": "Conditional Middleware (Parameterization)",
+      "bindingTime": "Runtime"
+    },
+
+    "cart.maxItems": {
+      "description": "Define o limite máximo de itens por carrinho ativo.",
+      "files": [
+        "cart-service/src/controllers/cartController.js"
+      ],
+      "technique": "Parameterization",
+      "bindingTime": "Runtime"
+    },
+
+    "cart.checkoutIntegration": {
+      "description": "Integração entre carrinho, catálogo e pagamento. Realiza cálculo de total e inicia pagamento via API Gateway.",
+      "files": [
+        "cart-service/src/controllers/checkoutController.js",
+        "cart-service/src/routes/checkoutRoutes.js",
+        "cart-service/src/app.js"
+      ],
+      "technique": "Cross-Service Delegation + Runtime Composition",
+      "bindingTime": "Runtime"
+    },
+
+    "payment.enabledMethods": {
+      "description": "Define métodos de pagamento disponíveis (Pix, Cartão, Boleto).",
+      "files": [
+        "payment-service/src/loaders/pluginLoader.js",
+        "payment-service/src/plugins/pix.js",
+        "payment-service/src/plugins/card.js",
+        "payment-service/src/plugins/boleto.js"
+      ],
+      "technique": "Dynamic Loading + Delegation",
+      "bindingTime": "Startup"
+    },
+
+    "payment.discountEnabled": {
+      "description": "Habilita o middleware que aplica desconto nos pagamentos.",
+      "files": [
+        "payment-service/src/middlewares/discountMiddleware.js",
+        "payment-service/src/app.js"
+      ],
+      "technique": "AOP / Cross-cutting Concern",
+      "bindingTime": "Runtime"
+    },
+
+    "payment.transactionPersistence": {
+      "description": "Persiste as transações de pagamento com status e método no PostgreSQL.",
+      "files": [
+        "payment-service/src/models/PaymentTransaction.js",
+        "payment-service/src/controllers/paymentController.js",
+        "payment-service/src/routes/paymentRoutes.js"
+      ],
+      "technique": "Persistence Layer (Database Variability)",
+      "bindingTime": "Startup"
+    },
+
+    "gateway.requireAuthFor": {
+      "description": "Define quais rotas no gateway exigem autenticação.",
+      "files": [
+        "api-gateway/src/routes/gatewayRoutes.js",
+        "api-gateway/src/middlewares/authMiddleware.js"
+      ],
+      "technique": "Conditional Middleware (Parameterization)",
+      "bindingTime": "Runtime"
+    },
+
+    "gateway.logRequests": {
+      "description": "Ativa ou desativa logs de requisições HTTP no gateway.",
+      "files": [
+        "api-gateway/src/middlewares/loggerMiddleware.js",
+        "api-gateway/src/app.js"
+      ],
+      "technique": "Dynamic Middleware Loading",
+      "bindingTime": "Runtime"
+    },
+
+    "gateway.services": {
+      "description": "Mapeia dinamicamente os endpoints de microserviços para o roteamento interno.",
+      "files": [
+        "api-gateway/src/routes/gatewayRoutes.js",
+        "api-gateway/src/utils/serviceProxy.js"
+      ],
+      "technique": "Parameterization",
+      "bindingTime": "Runtime"
+    }
+  }
+}

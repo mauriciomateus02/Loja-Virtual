@@ -1,0 +1,24 @@
+{
+  "product_line": "EcomCamisas",
+  "features": {
+    "catalog": {
+      "guestView": true
+    },
+    "purchase": {
+      "requireAuth": true
+    },
+    "payment": {
+      "enabledMethods": [
+        "pix",
+        "card"
+      ],
+      "discountEnabled": true
+    },
+    "shipping": {
+      "providers": [
+        "correios",
+        "localPickup"
+      ]
+    }
+  }
+}

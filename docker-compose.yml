@@ -1,0 +1,164 @@
+version: "3.9"
+
+services:
+  # --- Auth Service ---
+  auth-db:
+    image: postgres:15
+    container_name: auth-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: auth_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - auth_data:/var/lib/postgresql/data
+    networks:
+      - ecommerce_net
+
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - JWT_SECRET=segredo
+      - DB_HOST=auth-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASS=postgres
+      - DB_NAME=auth_db
+    depends_on:
+      - auth-db
+    networks:
+      - ecommerce_net
+
+
+  # --- Catalog Service ---
+  catalog-db:
+    image: postgres:15
+    container_name: catalog-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: catalog_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - catalog_data:/var/lib/postgresql/data
+    networks:
+      - ecommerce_net
+
+  catalog-service:
+    build: ./catalog-service
+    container_name: catalog-service
+    ports:
+      - "4001:4001"
+    environment:
+      - PORT=4001
+      - DB_HOST=catalog-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASS=postgres
+      - DB_NAME=catalog_db
+    depends_on:
+      - catalog-db
+    networks:
+      - ecommerce_net
+
+  # --- Cart Service ---
+
+  cart-db:
+    image: postgres:15
+    container_name: cart-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cart_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - cart_data:/var/lib/postgresql/data
+    networks:
+      - ecommerce_net
+  cart-service:
+    build: ./cart-service
+    container_name: cart-service
+    ports:
+      - "4003:4003"
+    environment:
+      - PORT=4003
+      - JWT_SECRET=segredo
+      - DB_HOST=cart-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASS=postgres
+      - DB_NAME=cart_db
+    depends_on:
+      - cart-db
+    networks:
+      - ecommerce_net
+
+  # --- Payment Service ---
+
+  payment-db:
+    image: postgres:15
+    container_name: payment-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: payment_db
+    ports:
+      - "5436:5432"
+    volumes:
+      - payment_data:/var/lib/postgresql/data
+    networks:
+      - ecommerce_net
+  payment-service:
+    build: ./payment-service
+    container_name: payment-service
+    ports:
+      - "4002:4002"
+    environment:
+      - PORT=4002
+      - DB_HOST=payment-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASS=postgres
+      - DB_NAME=payment_db
+    depends_on:
+      - payment-db
+    networks:
+      - ecommerce_net
+
+  # --- API Gateway ---
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=segredo
+    depends_on:
+      - auth-service
+      - catalog-service
+      - payment-service
+      - cart-service
+    networks:
+      - ecommerce_net
+
+networks:
+  ecommerce_net:
+    driver: bridge
+
+volumes:
+  auth_data:
+  catalog_data:
+  cart_data:
+  payment_data:
