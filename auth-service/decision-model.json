@@ -1,0 +1,9 @@
+{
+  "product_line": "EcomCamisas-2025.1",
+  "features": {
+    "auth": {
+      "requireEmailVerification": false,
+      "allowRoles": ["user", "admin"]
+    }
+  }
+}

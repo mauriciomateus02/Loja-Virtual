@@ -1,0 +1,10 @@
+{
+  "product_line": "EcomCamisas-2025.1",
+  "features": {
+    "catalog": {
+      "guestView": true,
+      "filterBySport": true,
+      "allowComments": true
+    }
+  }
+}

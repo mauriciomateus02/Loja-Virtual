@@ -1,0 +1,16 @@
+{
+  "product_line": "EcomCamisas-2025.1",
+  "features": {
+    "gateway": {
+      "requireAuthFor": ["/api/cart", "/api/payment"],
+      "logRequests": true,
+      "services": {
+        "auth": "http://127.0.0.1:4000",
+        "catalog": "http://127.0.0.1:4001",
+        "payment": "http://127.0.0.1:4002",
+        "cart": "http://127.0.0.1:4003"
+
+      }
+    }
+  }
+}
